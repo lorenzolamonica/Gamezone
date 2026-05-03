@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="GameZone Italia - Giochi gratis online e quiz divertenti. Gioca subito senza registrazione!"/>
+  <meta name="keywords" content="giochi online gratis, quiz italia, videogiochi browser, quiz cultura generale"/>
+  <title>GameZone Italia 🎮 – Giochi & Quiz Gratis</title>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d0f1a;
+      --surface: #161929;
+      --card: #1e2236;
+      --accent: #f7c948;
+      --accent2: #ff5e78;
+      --accent3: #4ef5c0;
+      --text: #eef0ff;
+      --muted: #8890bb;
+      --border: #2a2f50;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 32px;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-family: 'Boogaloo', cursive; font-size: 1.8rem; color: var(--accent); letter-spacing: 1px; }
+    .logo span { color: var(--accent2); }
+    nav ul { list-style: none; display: flex; gap: 24px; }
+    nav a { color: var(--muted); text-decoration: none; font-weight: 600; transition: color .2s; }
+    nav a:hover { color: var(--accent); }
+
+    /* ── BANNER AD (top) ── */
+    .ad-banner {
+      background: linear-gradient(90deg, #1a1d30, #222644);
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: .8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .ad-banner::before { content: "📢 SPAZIO PUBBLICITARIO"; }
+    .ad-banner.leaderboard { height: 90px; margin: 16px auto; max-width: 728px; }
+    .ad-banner.rectangle { height: 250px; width: 300px; flex-shrink: 0; }
+    .ad-banner.skyscraper { width: 160px; height: 600px; flex-shrink: 0; }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 60px 20px 40px;
+      background: radial-gradient(ellipse at 50% 0%, #252a4a 0%, transparent 70%);
+    }
+    .hero h1 { font-family: 'Boogaloo', cursive; font-size: clamp(2.5rem, 6vw, 4.5rem); color: var(--accent); line-height: 1; }
+    .hero p { color: var(--muted); font-size: 1.1rem; margin-top: 12px; }
+    .tagline { display: inline-block; background: var(--accent2); color: #fff; border-radius: 20px; padding: 4px 14px; font-size: .85rem; font-weight: 800; margin-top: 14px; }
+
+    /* ── SECTION TITLES ── */
+    .section-title {
+      font-family: 'Boogaloo', cursive;
+      font-size: 1.9rem;
+      color: var(--accent3);
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    /* ── LAYOUT ── */
+    .page-wrap {
+      display: flex;
+      gap: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+    .main-col { flex: 1; min-width: 0; }
+    .side-col { display: flex; flex-direction: column; gap: 20px; }
+
+    /* ── GAME GRID ── */
+    .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin-bottom: 40px; }
+    .game-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+    }
+    .game-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 10px 30px rgba(247,201,72,.15); }
+    .game-thumb {
+      height: 130px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem;
+    }
+    .game-info { padding: 14px; }
+    .game-info h3 { font-size: 1.05rem; font-weight: 800; }
+    .game-info p { color: var(--muted); font-size: .82rem; margin-top: 4px; }
+    .badge {
+      display: inline-block; border-radius: 8px; padding: 2px 8px;
+      font-size: .72rem; font-weight: 800; text-transform: uppercase; margin-top: 8px;
+    }
+    .badge.new { background: var(--accent2); color: #fff; }
+    .badge.hot { background: #ff8c42; color: #fff; }
+    .badge.brain { background: var(--accent3); color: #000; }
+
+    /* ── MODAL / GAME OVERLAY ── */
+    .overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,.85);
+      align-items: center; justify-content: center;
+    }
+    .overlay.active { display: flex; }
+    .game-modal {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 580px; width: 95%;
+      position: relative;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .close-btn {
+      position: absolute; top: 14px; right: 18px;
+      background: none; border: none; color: var(--muted);
+      font-size: 1.4rem; cursor: pointer;
+    }
+    .close-btn:hover { color: var(--accent2); }
+
+    /* ── SNAKE GAME ── */
+    #snakeCanvas { display: block; margin: 0 auto; border-radius: 12px; border: 2px solid var(--accent3); }
+    .game-controls { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+    .btn {
+      background: var(--accent); color: #000;
+      border: none; border-radius: 12px;
+      padding: 9px 22px; font-weight: 800; font-size: .9rem;
+      cursor: pointer; font-family: 'Nunito', sans-serif;
+      transition: opacity .15s;
+    }
+    .btn:hover { opacity: .85; }
+    .btn.secondary { background: var(--card); color: var(--text); border: 2px solid var(--border); }
+
+    /* ── QUIZ ── */
+    #quiz-container h2 { font-family: 'Boogaloo', cursive; font-size: 1.4rem; color: var(--accent); margin-bottom: 6px; }
+    #quiz-question { font-size: 1.1rem; font-weight: 600; margin: 16px 0 12px; line-height: 1.4; }
+    #quiz-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .quiz-btn {
+      background: var(--surface); border: 2px solid var(--border);
+      border-radius: 12px; padding: 12px; color: var(--text);
+      font-family: 'Nunito', sans-serif; font-weight: 700;
+      font-size: .9rem; cursor: pointer;
+      transition: border-color .15s, background .15s;
+      text-align: left;
+    }
+    .quiz-btn:hover { border-color: var(--accent); }
+    .quiz-btn.correct { border-color: var(--accent3); background: rgba(78,245,192,.1); }
+    .quiz-btn.wrong { border-color: var(--accent2); background: rgba(255,94,120,.1); }
+    #quiz-progress { color: var(--muted); font-size: .85rem; margin-bottom: 8px; }
+    #quiz-score { font-size: 1.2rem; font-weight: 800; color: var(--accent); text-align: center; margin: 10px 0; }
+    #quiz-feedback { min-height: 24px; font-size: .9rem; font-weight: 600; text-align: center; }
+
+    /* ── REACTION TEST ── */
+    #reaction-box {
+      height: 200px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; font-weight: 800; cursor: pointer;
+      user-select: none;
+      background: #1e2236; border: 2px solid var(--border);
+      transition: background .3s;
+    }
+    #reaction-result { text-align: center; margin-top: 14px; font-size: 1.1rem; font-weight: 700; color: var(--accent3); }
+
+    /* ── MEMORY GAME ── */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .mem-card {
+      height: 70px; border-radius: 12px; font-size: 1.8rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; background: var(--surface);
+      border: 2px solid var(--border);
+      transition: transform .2s;
+    }
+    .mem-card:hover { transform: scale(1.05); }
+    .mem-card.flipped { background: var(--card); border-color: var(--accent); }
+    .mem-card.matched { border-color: var(--accent3); background: rgba(78,245,192,.08); }
+    #mem-info { color: var(--muted); font-size: .9rem; text-align: center; margin-bottom: 8px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: .85rem;
+      margin-top: 40px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    /* ── AD INSIDE CONTENT ── */
+    .ad-inline { margin: 30px 0; }
+
+    @media(max-width: 768px) {
+      .page-wrap { flex-direction: column; }
+      .side-col { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+      .ad-banner.skyscraper { display: none; }
+      nav ul { display: none; }
+      #quiz-answers { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════ NAVBAR ════════ -->
+<nav>
+  <div class="logo">Game<span>Zone</span> 🎮</div>
+  <ul>
+    <li><a href="#giochi">Giochi</a></li>
+    <li><a href="#quiz-section">Quiz</a></li>
+    <li><a href="#contatti">Contatti</a></li>
+  </ul>
+</nav>
+
+<!-- ════════ TOP LEADERBOARD AD ════════ -->
+<!-- SOSTITUISCI con il codice AdSense reale -->
+<div class="ad-banner leaderboard" id="ad-top"></div>
+
+<!-- ════════ HERO ════════ -->
+<div class="hero">
+  <h1>🎮 GameZone Italia</h1>
+  <p>Giochi gratis e quiz divertenti – gioca subito, nessuna registrazione!</p>
+  <span class="tagline">🔥 Nuovi giochi ogni settimana</span>
+</div>
+
+<!-- ════════ MAIN CONTENT ════════ -->
+<div class="page-wrap">
+  <div class="main-col">
+
+    <!-- GIOCHI -->
+    <div id="giochi">
+      <div class="section-title">🕹️ Giochi Online</div>
+      <div class="game-grid">
+
+        <div class="game-card" onclick="openGame('snake')">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#1b3a2a,#0d1f14)">🐍</div>
+          <div class="game-info">
+            <h3>Snake Classic</h3>
+            <p>Mangia, cresci, non morire!</p>
+            <span class="badge hot">HOT</span>
+          </div>
+        </div>
+
+        <div class="game-card" onclick="openGame('memory')">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#1a1f3a,#0d0f22)">🧠</div>
+          <div class="game-info">
+            <h3>Memory Cards</h3>
+            <p>Trova le coppie uguali!</p>
+            <span class="badge brain">BRAIN</span>
+          </div>
+        </div>
+
+        <div class="game-card" onclick="openGame('reaction')">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#3a1a1a,#200d0d)">⚡</div>
+          <div class="game-info">
+            <h3>Reaction Test</h3>
+            <p>Quanto sei veloce? Testati!</p>
+            <span class="badge new">NEW</span>
+          </div>
+        </div>
+
+        <div class="game-card" onclick="openGame('quiz')">
+          <div class="game-thumb" style="background:linear-gradient(135deg,#1f2e1a,#101a0d)">❓</div>
+          <div class="game-info">
+            <h3>Quiz Cultura</h3>
+            <p>Domande di cultura generale</p>
+            <span class="badge hot">HOT</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- AD INLINE (rettangolo centrato) -->
+    <div class="ad-inline" style="display:flex;justify-content:center;">
+      <!-- SOSTITUISCI con il codice AdSense reale -->
+      <div class="ad-banner rectangle" id="ad-mid"></div>
+    </div>
+
+    <!-- QUIZ SECTION -->
+    <div id="quiz-section" style="margin-top:30px">
+      <div class="section-title">❓ Quiz del Giorno</div>
+      <div style="background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:24px;">
+        <div id="quiz-container">
+          <h2>Quiz Cultura Generale 🇮🇹</h2>
+          <div id="quiz-progress">Domanda 1 / 10</div>
+          <div id="quiz-question">Caricamento…</div>
+          <div id="quiz-answers"></div>
+          <div id="quiz-feedback"></div>
+          <div id="quiz-score" style="display:none"></div>
+          <div style="margin-top:16px;text-align:center;display:none" id="quiz-next-wrap">
+            <button class="btn" onclick="nextQuestion()">Prossima →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-col -->
+
+  <!-- ════════ SIDEBAR ADS ════════ -->
+  <div class="side-col">
+    <!-- SOSTITUISCI con il codice AdSense reale -->
+    <div class="ad-banner rectangle" id="ad-side1"></div>
+    <div style="background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:20px;width:300px">
+      <div style="font-family:'Boogaloo',cursive;font-size:1.2rem;color:var(--accent);margin-bottom:12px">🏆 Classifica</div>
+      <p style="color:var(--muted);font-size:.85rem">Accedi per salvare i tuoi punteggi e scalare la classifica!</p>
+      <button class="btn" style="margin-top:12px;width:100%">Entra gratis →</button>
+    </div>
+    <div class="ad-banner rectangle" id="ad-side2"></div>
+  </div>
+
+</div><!-- /page-wrap -->
+
+<!-- ════════ BOTTOM AD ════════ -->
+<div style="display:flex;justify-content:center;padding:0 20px 20px;">
+  <!-- SOSTITUISCI con il codice AdSense reale -->
+  <div class="ad-banner leaderboard" id="ad-bottom"></div>
+</div>
+
+<!-- ════════ FOOTER ════════ -->
+<footer id="contatti">
+  <p>© 2026 GameZone Italia – Tutti i diritti riservati</p>
+  <p style="margin-top:6px"><a href="#">Privacy Policy</a> · <a href="#">Cookie Policy</a> · <a href="#">Contatti</a></p>
+  <p style="margin-top:10px;font-size:.75rem">Questo sito utilizza Google AdSense per mostrare annunci pertinenti.</p>
+</footer>
+
+<!-- ════════ GAME OVERLAY ════════ -->
+<div class="overlay" id="overlay">
+  <div class="game-modal" id="game-modal">
+    <button class="close-btn" onclick="closeGame()">✕</button>
+    <div id="game-content"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT – GAMES
+═══════════════════════════════════════════ -->
+<script>
+/* ── QUIZ DATA ── */
+const questions = [
+  { q:"Qual è la capitale della Francia?", a:["Parigi","Londra","Madrid","Roma"], correct:0 },
+  { q:"Chi ha dipinto la Cappella Sistina?", a:["Leonardo","Raffaello","Michelangelo","Donatello"], correct:2 },
+  { q:"Quanti pianeti ha il sistema solare?", a:["7","8","9","10"], correct:1 },
+  { q:"In che anno è iniziata la Prima Guerra Mondiale?", a:["1905","1910","1914","1918"], correct:2 },
+  { q:"Qual è il paese più grande del mondo?", a:["Canada","Cina","USA","Russia"], correct:3 },
+  { q:"Chi ha scritto la Divina Commedia?", a:["Petrarca","Boccaccio","Dante","Ariosto"], correct:2 },
+  { q:"Qual è l'elemento chimico con simbolo Au?", a:["Argento","Alluminio","Oro","Arsenico"], correct:2 },
+  { q:"Quante corde ha una chitarra classica?", a:["4","5","6","7"], correct:2 },
+  { q:"In quale città si trova il Colosseo?", a:["Firenze","Napoli","Milano","Roma"], correct:3 },
+  { q:"Qual è il pianeta più vicino al Sole?", a:["Venere","Terra","Mercurio","Marte"], correct:2 },
+];
+
+let qIndex = 0, score = 0;
+let answered = false;
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[qIndex];
+  document.getElementById('quiz-progress').textContent = `Domanda ${qIndex+1} / ${questions.length}`;
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-feedback').textContent = '';
+  document.getElementById('quiz-score').style.display = 'none';
+  document.getElementById('quiz-next-wrap').style.display = 'none';
+  const answersDiv = document.getElementById('quiz-answers');
+  answersDiv.innerHTML = '';
+  q.a.forEach((ans, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-btn';
+    btn.textContent = ans;
+    btn.onclick = () => checkAnswer(i);
+    answersDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qIndex];
+  const btns = document.querySelectorAll('.quiz-btn');
+  btns.forEach((b, idx) => {
+    if (idx === q.correct) b.classList.add('correct');
+    else if (idx === i) b.classList.add('wrong');
+  });
+  if (i === q.correct) { score++; document.getElementById('quiz-feedback').textContent = '✅ Corretto!'; document.getElementById('quiz-feedback').style.color='#4ef5c0'; }
+  else { document.getElementById('quiz-feedback').textContent = '❌ Sbagliato!'; document.getElementById('quiz-feedback').style.color='#ff5e78'; }
+  document.getElementById('quiz-next-wrap').style.display = 'block';
+}
+
+function nextQuestion() {
+  qIndex++;
+  if (qIndex >= questions.length) {
+    document.getElementById('quiz-question').textContent = '🎉 Quiz completato!';
+    document.getElementById('quiz-answers').innerHTML = '';
+    document.getElementById('quiz-feedback').textContent = '';
+    document.getElementById('quiz-score').style.display = 'block';
+    document.getElementById('quiz-score').textContent = `Punteggio: ${score} / ${questions.length}`;
+    document.getElementById('quiz-next-wrap').innerHTML = '<button class="btn" onclick="restartQuiz()">Ricomincia</button>';
+    return;
+  }
+  loadQuestion();
+}
+
+function restartQuiz() { qIndex=0; score=0; loadQuestion(); }
+loadQuestion();
+
+/* ── GAME MODAL ── */
+function openGame(id) {
+  document.getElementById('overlay').classList.add('active');
+  const content = document.getElementById('game-content');
+  if (id === 'snake') content.innerHTML = buildSnakeHTML();
+  else if (id === 'memory') content.innerHTML = buildMemoryHTML();
+  else if (id === 'reaction') content.innerHTML = buildReactionHTML();
+  else if (id === 'quiz') { content.innerHTML = buildQuizModalHTML(); initModalQuiz(); }
+  if (id === 'snake') initSnake();
+  if (id === 'memory') initMemory();
+  if (id === 'reaction') initReaction();
+}
+function closeGame() {
+  document.getElementById('overlay').classList.remove('active');
+  stopSnake();
+}
+
+/* ────────────── SNAKE ────────────── */
+function buildSnakeHTML() {
+  return `<h2 style="font-family:'Boogaloo',cursive;color:var(--accent3);margin-bottom:12px">🐍 Snake Classic</h2>
+  <p style="color:var(--muted);font-size:.85rem;margin-bottom:12px">Usa le frecce direzionali o WASD. Su mobile usa i pulsanti.</p>
+  <canvas id="snakeCanvas" width="400" height="400"></canvas>
+  <div style="text-align:center;margin-top:8px;color:var(--accent);font-weight:800" id="snakeScore">Punteggio: 0</div>
+  <div class="game-controls">
+    <button class="btn secondary" onclick="initSnake()">🔄 Ricomincia</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,50px);gap:6px;justify-content:center;margin-top:14px">
+    <div></div><button class="btn secondary" style="padding:8px" onclick="changeDir(0,-1)">▲</button><div></div>
+    <button class="btn secondary" style="padding:8px" onclick="changeDir(-1,0)">◄</button>
+    <button class="btn secondary" style="padding:8px" onclick="changeDir(0,1)">▼</button>
+    <button class="btn secondary" style="padding:8px" onclick="changeDir(1,0)">►</button>
+  </div>`;
+}
+
+const CELL = 20, COLS = 20, ROWS = 20;
+let snake, dir, food, snakeScore, snakeInterval;
+
+function initSnake() {
+  snake = [{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+  dir = {x:1,y:0};
+  snakeScore = 0;
+  placeFood();
+  if (snakeInterval) clearInterval(snakeInterval);
+  snakeInterval = setInterval(gameLoop, 120);
+}
+
+function stopSnake() { if (snakeInterval) clearInterval(snakeInterval); }
+
+function placeFood() {
+  food = {x: Math.floor(Math.random()*COLS), y: Math.floor(Math.random()*ROWS)};
+}
+
+function changeDir(dx, dy) {
+  if (dx !== 0 && dir.x !== 0) return;
+  if (dy !== 0 && dir.y !== 0) return;
+  dir = {x:dx, y:dy};
+}
+
+function gameLoop() {
+  const canvas = document.getElementById('snakeCanvas');
+  if (!canvas) { clearInterval(snakeInterval); return; }
+  const ctx = canvas.getContext('2d');
+  const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+  if (head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS||snake.some(s=>s.x===head.x&&s.y===head.y)) {
+    clearInterval(snakeInterval);
+    ctx.fillStyle='rgba(0,0,0,.6)';
+    ctx.fillRect(0,0,400,400);
+    ctx.fillStyle='#ff5e78';
+    ctx.font='bold 32px Boogaloo';
+    ctx.textAlign='center';
+    ctx.fillText('GAME OVER!',200,180);
+    ctx.fillStyle='#f7c948';
+    ctx.font='20px Nunito';
+    ctx.fillText('Punteggio: '+snakeScore,200,220);
+    return;
+  }
+  snake.unshift(head);
+  if (head.x===food.x&&head.y===food.y) { snakeScore+=10; placeFood(); const s=document.getElementById('snakeScore'); if(s) s.textContent='Punteggio: '+snakeScore; }
+  else snake.pop();
+  // Draw
+  ctx.fillStyle='#0d1f14'; ctx.fillRect(0,0,400,400);
+  // food
+  ctx.fillStyle='#ff5e78';
+  ctx.beginPath(); ctx.arc(food.x*CELL+10,food.y*CELL+10,8,0,Math.PI*2); ctx.fill();
+  // snake
+  snake.forEach((s,i) => {
+    ctx.fillStyle = i===0 ? '#4ef5c0' : '#1fa870';
+    ctx.beginPath(); ctx.roundRect(s.x*CELL+1,s.y*CELL+1,CELL-2,CELL-2,5); ctx.fill();
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key==='ArrowUp'||e.key==='w') changeDir(0,-1);
+  if (e.key==='ArrowDown'||e.key==='s') changeDir(0,1);
+  if (e.key==='ArrowLeft'||e.key==='a') changeDir(-1,0);
+  if (e.key==='ArrowRight'||e.key==='d') changeDir(1,0);
+});
+
+/* ────────────── MEMORY ────────────── */
+const EMOJIS = ['🍕','🌮','🍜','🎸','🚀','🦁','🌈','🎯'];
+let memCards, memFlipped, memMatched, memLock, memMoves;
+
+function buildMemoryHTML() {
+  return `<h2 style="font-family:'Boogaloo',cursive;color:var(--accent3);margin-bottom:8px">🧠 Memory Cards</h2>
+  <div id="mem-info">Mosse: 0 | Coppie: 0 / 8</div>
+  <div class="memory-grid" id="mem-grid"></div>
+  <div class="game-controls"><button class="btn secondary" onclick="initMemory()">🔄 Ricomincia</button></div>`;
+}
+
+function initMemory() {
+  const emojis = [...EMOJIS,...EMOJIS].sort(()=>Math.random()-.5);
+  memCards = emojis;
+  memFlipped = []; memMatched = []; memLock = false; memMoves = 0;
+  const grid = document.getElementById('mem-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  emojis.forEach((e,i) => {
+    const card = document.createElement('div');
+    card.className = 'mem-card';
+    card.dataset.index = i;
+    card.dataset.emoji = e;
+    card.textContent = '❓';
+    card.onclick = () => flipCard(card);
+    grid.appendChild(card);
+  });
+}
+
+function flipCard(card) {
+  if (memLock || memFlipped.length===2 || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  card.textContent = card.dataset.emoji;
+  card.classList.add('flipped');
+  memFlipped.push(card);
+  if (memFlipped.length===2) {
+    memMoves++;
+    memLock = true;
+    setTimeout(checkMemory,700);
+  }
+}
+
+function checkMemory() {
+  const [a,b] = memFlipped;
+  if (a.dataset.emoji===b.dataset.emoji) {
+    a.classList.add('matched'); b.classList.add('matched');
+    memMatched.push(a,b);
+  } else {
+    a.textContent='❓'; b.textContent='❓';
+    a.classList.remove('flipped'); b.classList.remove('flipped');
+  }
+  memFlipped=[]; memLock=false;
+  const info=document.getElementById('mem-info');
+  if (info) info.textContent=`Mosse: ${memMoves} | Coppie: ${memMatched.length/2} / 8`;
+  if (memMatched.length===16 && info) info.textContent=`🎉 Completato in ${memMoves} mosse!`;
+}
+
+/* ────────────── REACTION TEST ────────────── */
+let reactionStart, reactionTimer, reactionWaiting=false;
+
+function buildReactionHTML() {
+  return `<h2 style="font-family:'Boogaloo',cursive;color:var(--accent3);margin-bottom:8px">⚡ Reaction Test</h2>
+  <p style="color:var(--muted);font-size:.85rem;margin-bottom:12px">Clicca il riquadro non appena diventa verde!</p>
+  <div id="reaction-box" onclick="handleReactionClick()">
+    👆 Clicca per iniziare
+  </div>
+  <div id="reaction-result"></div>`;
+}
+
+function initReaction() { /* ready */ }
+
+function handleReactionClick() {
+  const box = document.getElementById('reaction-box');
+  const res = document.getElementById('reaction-result');
+  if (!box) return;
+  if (!reactionWaiting) {
+    // Start waiting phase
+    box.style.background = '#3a1a1a';
+    box.style.borderColor = 'var(--accent2)';
+    box.textContent = '⏳ Aspetta…';
+    reactionWaiting = true;
+    const delay = 1500 + Math.random()*3000;
+    reactionTimer = setTimeout(() => {
+      box.style.background = '#0d3a1a';
+      box.style.borderColor = 'var(--accent3)';
+      box.textContent = '👆 CLICCA ORA!';
+      reactionStart = Date.now();
+    }, delay);
+  } else if (reactionStart) {
+    const ms = Date.now() - reactionStart;
+    let label='';
+    if (ms<200) label='🔥 Fulmine! ';
+    else if (ms<350) label='⚡ Ottimo! ';
+    else if (ms<500) label='👍 Buono! ';
+    else label='🐢 Un po\' lento... ';
+    res.textContent = label + ms + ' ms';
+    box.style.background='#1e2236'; box.style.borderColor='var(--border)';
+    box.textContent='👆 Clicca per riprovare';
+    reactionStart=null; reactionWaiting=false;
+  } else {
+    // Clicked too early
+    clearTimeout(reactionTimer);
+    res.textContent='❌ Troppo presto! Aspetta il verde.';
+    box.style.background='#1e2236'; box.style.borderColor='var(--border)';
+    box.textContent='👆 Clicca per riprovare';
+    reactionWaiting=false; reactionStart=null;
+  }
+}
+
+/* ────────────── QUIZ MODAL ────────────── */
+function buildQuizModalHTML() {
+  return `<h2 style="font-family:'Boogaloo',cursive;color:var(--accent3);margin-bottom:8px">❓ Quiz Veloce</h2>
+  <div id="mq-progress" style="color:var(--muted);font-size:.85rem">Domanda 1/10</div>
+  <div id="mq-question" style="font-size:1.05rem;font-weight:700;margin:12px 0"></div>
+  <div id="mq-answers" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+  <div id="mq-feedback" style="text-align:center;margin-top:8px;font-weight:700;min-height:20px"></div>
+  <div id="mq-score" style="display:none;text-align:center;color:var(--accent);font-size:1.2rem;font-weight:800;margin-top:10px"></div>
+  <div id="mq-next-wrap" style="display:none;text-align:center;margin-top:10px">
+    <button class="btn" onclick="mqNext()">Prossima →</button>
+  </div>`;
+}
+
+let mqIdx=0, mqScore=0, mqAnswered=false;
+function initModalQuiz(){ mqIdx=0; mqScore=0; mqLoadQ(); }
+function mqLoadQ(){
+  mqAnswered=false;
+  const q=questions[mqIdx];
+  document.getElementById('mq-progress').textContent=`Domanda ${mqIdx+1}/10`;
+  document.getElementById('mq-question').textContent=q.q;
+  document.getElementById('mq-feedback').textContent='';
+  document.getElementById('mq-score').style.display='none';
+  document.getElementById('mq-next-wrap').style.display='none';
+  const div=document.getElementById('mq-answers'); div.innerHTML='';
+  q.a.forEach((a,i)=>{
+    const b=document.createElement('button'); b.className='quiz-btn'; b.textContent=a;
+    b.onclick=()=>{ if(mqAnswered)return; mqAnswered=true;
+      const btns=document.querySelectorAll('#mq-answers .quiz-btn');
+      btns.forEach((bb,ii)=>{ if(ii===q.correct)bb.classList.add('correct'); else if(ii===i)bb.classList.add('wrong'); });
+      if(i===q.correct){mqScore++; document.getElementById('mq-feedback').textContent='✅ Corretto!'; document.getElementById('mq-feedback').style.color='#4ef5c0';}
+      else{document.getElementById('mq-feedback').textContent='❌ Sbagliato!'; document.getElementById('mq-feedback').style.color='#ff5e78';}
+      document.getElementById('mq-next-wrap').style.display='block';
+    }; div.appendChild(b);
+  });
+}
+function mqNext(){
+  mqIdx++;
+  if(mqIdx>=questions.length){
+    document.getElementById('mq-question').textContent='🎉 Finito!';
+    document.getElementById('mq-answers').innerHTML='';
+    document.getElementById('mq-feedback').textContent='';
+    document.getElementById('mq-score').style.display='block';
+    document.getElementById('mq-score').textContent=`Punteggio: ${mqScore}/${questions.length}`;
+    document.getElementById('mq-next-wrap').innerHTML='<button class="btn" onclick="initModalQuiz()">Ricomincia</button>';
+    return;
+  }
+  mqLoadQ();
+}
+</script>
+</body>
+</html>
